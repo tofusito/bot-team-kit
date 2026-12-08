@@ -4,6 +4,7 @@ const UI = {
   en: {
     title: "Bot Team Kit",
     lead: "Pick your bots, set a goal and the actions that need your OK. You get one Markdown file to give to your coordinator bot, which sets up the rest.",
+    presets: "Start from an example",
     goal: "What should this team help you with?",
     goalPh: "e.g. Ship small automation projects for clients and share them on X",
     owner: "What should the bots call you?",
@@ -26,6 +27,7 @@ const UI = {
   es: {
     title: "Kit de equipo de bots",
     lead: "Elige tus bots, un objetivo y qué acciones necesitan tu OK. Te llevas un único Markdown para dárselo a tu bot coordinador, que monta el resto.",
+    presets: "Empieza con un ejemplo",
     goal: "¿Para qué quieres este equipo?",
     goalPh: "p. ej. Sacar pequeños proyectos de automatización para clientes y contarlos en X",
     owner: "¿Cómo deben llamarte los bots?",
@@ -159,7 +161,7 @@ window.renderTeam = renderTeam;
 const $ = (sel) => document.querySelector(sel);
 const state = {
   lang: (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en",
-  goal: "", owner: "", platform: "openbot",
+  preset: null, goal: "", owner: "", platform: "openbot",
   roles: [], names: {}, approvals: []
 };
 let KIT;
@@ -196,6 +198,25 @@ function roleRow(r) {
     name);
 }
 
+// A preset fills the goal and the bots for a type of business. Approvals stay at the safe default (all ticked).
+function applyPreset(p) {
+  state.preset = p.id;
+  state.goal = p.goal[state.lang];
+  state.roles = [...p.roles];
+  state.names = {};
+  state.approvals = KIT.approvals.map((a) => a.id);
+  $("#goal").value = state.goal;
+  draw();
+}
+
+function presetChips() {
+  return (KIT.presets || []).map((p) => el("button", {
+    type: "button", class: "chip" + (state.preset === p.id ? " on" : ""),
+    "aria-pressed": state.preset === p.id ? "true" : "false",
+    onclick: () => applyPreset(p)
+  }, p.name[state.lang]));
+}
+
 function draw() {
   const u = UI[state.lang];
   document.documentElement.lang = state.lang;
@@ -204,6 +225,8 @@ function draw() {
   $("#lead").textContent = u.lead;
   $("#lang").textContent = state.lang === "en" ? "ES" : "EN";
   $("#lang").setAttribute("aria-label", state.lang === "en" ? "Cambiar a español" : "Switch to English");
+  $("#presets-label").textContent = u.presets;
+  $("#presets").replaceChildren(...presetChips());
   $("#goal-label").textContent = u.goal;
   $("#goal").placeholder = u.goalPh;
   $("#owner-label").textContent = u.owner;
@@ -240,8 +263,19 @@ async function main() {
   KIT = await (await fetch("kit.json")).json();
   state.roles = KIT.roles.filter((r) => r.core).map((r) => r.id);
   state.approvals = KIT.approvals.map((a) => a.id);
-  $("#lang").addEventListener("click", () => { state.lang = state.lang === "en" ? "es" : "en"; draw(); });
-  $("#goal").addEventListener("input", (e) => { state.goal = e.target.value; update(); });
+  $("#lang").addEventListener("click", () => {
+    const from = state.lang;
+    state.lang = from === "en" ? "es" : "en";
+    // An untouched preset goal follows the language switch.
+    const p = (KIT.presets || []).find((x) => x.id === state.preset);
+    if (p && state.goal === p.goal[from]) { state.goal = p.goal[state.lang]; $("#goal").value = state.goal; }
+    draw();
+  });
+  $("#goal").addEventListener("input", (e) => {
+    state.goal = e.target.value;
+    if (state.preset) { state.preset = null; $("#presets").replaceChildren(...presetChips()); }
+    update();
+  });
   $("#owner").addEventListener("input", (e) => { state.owner = e.target.value; update(); });
   $("#platform").addEventListener("change", (e) => { state.platform = e.target.value; update(); });
   $("#copy").addEventListener("click", async () => {

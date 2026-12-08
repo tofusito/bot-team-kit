@@ -4,12 +4,12 @@ A small kit for running a team of AI bots that work for one person. It gives you
 
 Everything a bot makes is a draft. You stay in charge of anything that publishes, sends, spends or deletes.
 
-[![The Bot Team Kit configurator: pick roles, set a goal, get team.md](assets/configurator.png)](https://tofusito.github.io/bot-team-kit/)
+[![The Bot Team Kit configurator with the small shop example: pick roles, set a goal, get team.md](assets/configurator.png)](https://tofusito.github.io/bot-team-kit/)
 
 ## Quick start
 
 1. Open the configurator: **[tofusito.github.io/bot-team-kit](https://tofusito.github.io/bot-team-kit/)** (source in [`docs/`](docs/)). It runs fully in the browser, with no account and no server.
-2. Pick your roles, write the team's goal and tick the actions that need your OK.
+2. Start from an example (small shop, accounting or advisory firm, dev team, freelancer) or pick your roles yourself, write the team's goal and tick the actions that need your OK.
 3. Copy or download `team.md`.
 4. Create the coordinator bot and paste `team.md` into its instructions.
 5. Ask the coordinator to set up the other bots one by one from the profiles in that file.
@@ -66,14 +66,18 @@ This approach is inspired by [pstack](https://github.com/cursor/plugins/tree/mai
 ```
 docs/                 configurator (static site) and kit.json, the single source of truth
 templates/en, es      role profiles and rules generated from kit.json
-scripts/              build_templates.py regenerates templates; --check fails on drift
+scripts/              build_templates.py regenerates templates (--check fails on drift);
+                      check_kit.py validates roles, approvals and business presets
 ```
 
 After changing `docs/kit.json`, run:
 
 ```sh
 python3 scripts/build_templates.py
+python3 scripts/check_kit.py
 ```
+
+Both run in CI; the site is only published when they pass.
 
 ## Notes
 

@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check templates match kit.json
         run: python3 scripts/build_templates.py --check
+      - name: Check kit.json
+        run: python3 scripts/check_kit.py
       - name: Publish docs/ to the gh-pages branch
         run: |
           mkdir _site && cp -r docs/. _site/

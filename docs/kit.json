@@ -173,5 +173,31 @@
       "never": {"en": ["Creates or changes a bot before the owner approves the profile."], "es": ["Crea o cambia un bot antes de que el dueño apruebe el perfil."]},
       "routine": null
     }
+  ],
+  "presets": [
+    {
+      "id": "shop",
+      "name": {"en": "Small shop", "es": "Tienda o comercio"},
+      "goal": {"en": "Run the admin side of my shop: answer customer emails, keep orders and invoices up to date, and post new products on social media.", "es": "Llevar la parte administrativa de mi tienda: responder correos de clientes, tener al día pedidos y facturas y publicar las novedades en redes."},
+      "roles": ["coordinator", "assistant", "numbers", "content"]
+    },
+    {
+      "id": "advisory",
+      "name": {"en": "Accounting or advisory firm", "es": "Gestoría o asesoría"},
+      "goal": {"en": "Keep client paperwork moving: sort incoming documents and emails, track deadlines and prepare reply drafts that I review.", "es": "Que el papeleo de los clientes no se atasque: ordenar los documentos y correos que llegan, vigilar plazos y preparar borradores de respuesta que reviso yo."},
+      "roles": ["coordinator", "assistant", "numbers", "notes", "research"]
+    },
+    {
+      "id": "devteam",
+      "name": {"en": "Dev team", "es": "Equipo de desarrollo"},
+      "goal": {"en": "Ship small changes faster: fix bugs and update dependencies with tests, and have every change reviewed before it reaches main.", "es": "Sacar cambios pequeños más rápido: arreglar fallos y actualizar dependencias con pruebas, y que todo cambio pase revisión antes de llegar a main."},
+      "roles": ["coordinator", "builder", "reviewer", "research"]
+    },
+    {
+      "id": "freelancer",
+      "name": {"en": "Freelancer", "es": "Autónomo"},
+      "goal": {"en": "Deliver small client projects and show the work: build and review them, track income against costs and turn finished work into posts.", "es": "Entregar pequeños proyectos a clientes y enseñar el trabajo: construirlos y revisarlos, llevar ingresos frente a gastos y convertir lo terminado en posts."},
+      "roles": ["coordinator", "builder", "reviewer", "content", "numbers"]
+    }
   ]
 }
