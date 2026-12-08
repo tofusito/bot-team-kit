@@ -7,15 +7,20 @@ Feature map (what the configurator relies on):
   roles      bots; exactly one required core bot (the coordinator)
   presets    business examples: goal in every language, roles that exist,
              always including the coordinator
+  page       docs/ loads nothing from other sites (fonts are self-hosted),
+             so "nothing is sent anywhere" stays true; every UI string exists
+             in both languages
 
 Usage: python3 scripts/check_kit.py   (exit 1 on any problem)
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 LANGS = ("en", "es")
-KIT = json.loads((Path(__file__).resolve().parent.parent / "docs" / "kit.json").read_text(encoding="utf-8"))
+DOCS = Path(__file__).resolve().parent.parent / "docs"
+KIT = json.loads((DOCS / "kit.json").read_text(encoding="utf-8"))
 problems = []
 
 
@@ -49,7 +54,25 @@ for p in KIT.get("presets", []):
     need("coordinator" in p["roles"], f"preset {p['id']}: no coordinator")
     need(len(p["roles"]) == len(set(p["roles"])), f"preset {p['id']}: duplicate roles")
 
+# The page itself: no third-party loads (links the user clicks are fine).
+for f in ("index.html", "style.css", "app.js"):
+    text = (DOCS / f).read_text(encoding="utf-8")
+    loads = re.findall(r'(?:<script[^>]+src|<link[^>]+href|url\()\s*=?\s*["\']?(https?://[^"\')\s]+)', text)
+    loads += re.findall(r'fetch\(\s*["\'](https?://[^"\']+)', text)
+    need(not loads, f"{f}: loads from other sites {loads}")
+for font in re.findall(r'url\("(fonts/[^"]+)"\)', (DOCS / "style.css").read_text(encoding="utf-8")):
+    need((DOCS / font).is_file(), f"style.css: missing {font}")
+
+app = (DOCS / "app.js").read_text(encoding="utf-8")
+ui = re.search(r"const UI = \{(.*?)\n\};", app, re.S).group(1)
+keys = {lang: set(re.findall(r"^    (\w+):", block, re.M))
+        for lang, block in re.findall(r"^  (\w+): \{(.*?)^  \}", ui, re.M | re.S)}
+need(set(keys) == set(LANGS), f"app.js UI: languages {sorted(keys)}")
+if set(keys) == set(LANGS):
+    need(keys["en"] == keys["es"], f"app.js UI: strings only in one language {sorted(keys['en'] ^ keys['es'])}")
+
 for msg in problems:
     print("ERROR", msg)
-print(f"kit.json: {len(role_ids)} roles, {len(approval_ids)} approvals, {len(preset_ids)} presets, {len(problems)} problems")
+print(f"kit.json: {len(role_ids)} roles, {len(approval_ids)} approvals, {len(preset_ids)} presets; "
+      f"UI strings: {len(keys.get('en', ()))} per language; {len(problems)} problems")
 sys.exit(1 if problems else 0)

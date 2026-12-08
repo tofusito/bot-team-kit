@@ -5,67 +5,93 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bot Team Kit</title>
   <meta name="description" content="Pick your bots, set a goal and the actions that need your OK, and get one Markdown file for your coordinator bot.">
+  <link rel="preload" href="fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1 id="title">Bot Team Kit</h1>
-      <p id="lead"></p>
-    </div>
-    <button id="lang" type="button" class="ghost">ES</button>
+  <header class="top">
+    <span class="wordmark">Bot Team Kit</span>
+    <nav class="top-links">
+      <a id="source" href="#"></a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" lang="en">EN</button>
+        <button type="button" data-lang="es" lang="es">ES</button>
+      </div>
+    </nav>
   </header>
 
   <main>
+    <div class="left">
+    <section class="intro">
+      <h1 id="title"></h1>
+      <p id="lead"></p>
+    </section>
     <form id="form" onsubmit="return false">
-      <div class="field">
-        <span id="presets-label"></span>
-        <div id="presets" class="chips"></div>
-      </div>
-      <label class="field">
-        <span id="goal-label"></span>
-        <textarea id="goal" rows="2"></textarea>
-      </label>
-      <div class="row">
-        <label class="field">
-          <span id="owner-label"></span>
-          <input id="owner" type="text" autocomplete="off">
-        </label>
-        <label class="field">
-          <span id="platform-label"></span>
-          <select id="platform"></select>
-        </label>
-      </div>
+      <section class="step">
+        <h2><span class="n">1</span><span id="presets-label"></span></h2>
+        <div id="presets" class="presets"></div>
+      </section>
 
-      <fieldset>
-        <legend id="roles-label"></legend>
-        <div id="core" class="group"></div>
-        <div id="optional" class="group"></div>
-      </fieldset>
+      <section class="step">
+        <h2><span class="n">2</span><span id="about-label"></span></h2>
+        <label class="field">
+          <span id="goal-label"></span>
+          <textarea id="goal" rows="3"></textarea>
+        </label>
+        <div class="row">
+          <label class="field">
+            <span id="owner-label"></span>
+            <input id="owner" type="text" autocomplete="off">
+          </label>
+          <label class="field">
+            <span id="platform-label"></span>
+            <select id="platform"></select>
+          </label>
+        </div>
+      </section>
 
-      <fieldset>
-        <legend id="approvals-label"></legend>
+      <section class="step">
+        <h2><span class="n">3</span><span id="roles-label"></span></h2>
+        <h3 id="core-label" class="sub"></h3>
+        <div id="core" class="list"></div>
+        <h3 id="optional-label" class="sub"></h3>
+        <div id="optional" class="list"></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">4</span><span id="approvals-label"></span></h2>
         <p id="approvals-hint" class="hint"></p>
-        <div id="approvals" class="checks"></div>
-      </fieldset>
+        <div id="approvals" class="list"></div>
+      </section>
     </form>
+    </div>
 
-    <section class="output" aria-labelledby="output-label">
-      <div class="bar">
-        <h2 id="output-label"></h2>
-        <div class="actions">
-          <button id="copy" type="button" class="ghost"></button>
-          <button id="download" type="button"></button>
+    <section class="desk" aria-labelledby="output-label">
+      <div class="sheet">
+        <div class="sheet-bar">
+          <div class="file">
+            <h2 id="output-label" class="visually-hidden"></h2>
+            <span class="filename">team.md</span>
+            <span id="meta" class="meta"></span>
+          </div>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tab-doc" aria-controls="doc"></button>
+            <button type="button" role="tab" id="tab-md" aria-controls="preview"></button>
+          </div>
+        </div>
+        <article id="doc" class="doc" role="tabpanel" aria-labelledby="tab-doc" tabindex="0"></article>
+        <pre id="preview" role="tabpanel" aria-labelledby="tab-md" tabindex="0" hidden></pre>
+        <div class="sheet-actions">
+          <button id="copy" type="button" class="secondary"></button>
+          <button id="download" type="button" class="primary"></button>
         </div>
       </div>
-      <pre id="preview" tabindex="0"></pre>
     </section>
   </main>
 
   <footer>
     <span id="footer-text"></span>
-    · <a href="https://github.com/cursor/plugins/tree/main/pstack" id="inspired"></a>
-    · <a id="source" href="#"></a>
+    <a href="https://github.com/cursor/plugins/tree/main/pstack" id="inspired"></a>
   </footer>
   <script src="app.js"></script>
   <script>

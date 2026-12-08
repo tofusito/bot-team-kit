@@ -8,7 +8,7 @@ Everything a bot makes is a draft. You stay in charge of anything that publishes
 
 ## Quick start
 
-1. Open the configurator: **[tofusito.github.io/bot-team-kit](https://tofusito.github.io/bot-team-kit/)** (source in [`docs/`](docs/)). It runs fully in the browser, with no account and no server.
+1. Open the configurator: **[tofusito.github.io/bot-team-kit](https://tofusito.github.io/bot-team-kit/)** (source in [`docs/`](docs/)). It runs fully in the browser, with no account and no server. It opens in English; [`?lang=es`](https://tofusito.github.io/bot-team-kit/?lang=es) opens it in Spanish.
 2. Start from an example (small shop, accounting or advisory firm, dev team, freelancer) or pick your roles yourself, write the team's goal and tick the actions that need your OK.
 3. Copy or download `team.md`.
 4. Create the coordinator bot and paste `team.md` into its instructions.
@@ -67,7 +67,9 @@ This approach is inspired by [pstack](https://github.com/cursor/plugins/tree/mai
 docs/                 configurator (static site) and kit.json, the single source of truth
 templates/en, es      role profiles and rules generated from kit.json
 scripts/              build_templates.py regenerates templates (--check fails on drift);
-                      check_kit.py validates roles, approvals and business presets
+                      check_kit.py validates roles, approvals, business presets,
+                      that every UI text exists in both languages and that the
+                      page loads nothing from other sites
 ```
 
 After changing `docs/kit.json`, run:
@@ -86,3 +88,5 @@ This is an independent project. It is not affiliated with or endorsed by OpenBot
 ## License
 
 [MIT](LICENSE)
+
+The page uses Instrument Sans and IBM Plex Mono, served from `docs/fonts/` under the SIL Open Font License (licence files next to the fonts). The interface was reworked with the [unslop](https://heydamir.design/unslop) method by Damir Sokolovsky (CC BY 4.0).

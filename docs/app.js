@@ -3,12 +3,15 @@
 const UI = {
   en: {
     title: "Bot Team Kit",
+    heading: "One file that sets up your bot team",
     lead: "Pick your bots, set a goal and the actions that need your OK. You get one Markdown file to give to your coordinator bot, which sets up the rest.",
     presets: "Start from an example",
+    bots: (n) => `${n} bots`,
+    about: "Goal",
     goal: "What should this team help you with?",
     goalPh: "e.g. Ship small automation projects for clients and share them on X",
     owner: "What should the bots call you?",
-    ownerPh: "e.g. Alex",
+    ownerPh: "Alex",
     roles: "Bots",
     core: "Core",
     optional: "Optional",
@@ -17,21 +20,27 @@ const UI = {
     approvalsHint: "Unticked actions are allowed without asking. Keep the risky ones ticked.",
     platform: "Platform",
     output: "Your team file",
+    tabDoc: "Preview",
+    tabMd: "Markdown",
+    lines: (n) => `${n} lines`,
     copy: "Copy",
     copied: "Copied",
     download: "Download team.md",
     footer: "Unofficial community kit. Not affiliated with any bot platform.",
     inspired: "Builder and Reviewer are inspired by pstack",
-    source: "Source"
+    source: "Source code"
   },
   es: {
     title: "Kit de equipo de bots",
+    heading: "Un fichero que monta tu equipo de bots",
     lead: "Elige tus bots, un objetivo y qué acciones necesitan tu OK. Te llevas un único Markdown para dárselo a tu bot coordinador, que monta el resto.",
     presets: "Empieza con un ejemplo",
+    bots: (n) => `${n} bots`,
+    about: "Objetivo",
     goal: "¿Para qué quieres este equipo?",
     goalPh: "p. ej. Sacar pequeños proyectos de automatización para clientes y contarlos en X",
     owner: "¿Cómo deben llamarte los bots?",
-    ownerPh: "p. ej. Alex",
+    ownerPh: "Alex",
     roles: "Bots",
     core: "Núcleo",
     optional: "Opcionales",
@@ -40,12 +49,15 @@ const UI = {
     approvalsHint: "Lo que no marques se puede hacer sin preguntar. Deja marcado lo arriesgado.",
     platform: "Plataforma",
     output: "Tu fichero del equipo",
+    tabDoc: "Vista previa",
+    tabMd: "Markdown",
+    lines: (n) => `${n} líneas`,
     copy: "Copiar",
     copied: "Copiado",
     download: "Descargar team.md",
     footer: "Kit comunitario no oficial. Sin relación con ninguna plataforma de bots.",
     inspired: "Constructor y Revisor se inspiran en pstack",
-    source: "Código"
+    source: "Código fuente"
   }
 };
 
@@ -160,7 +172,8 @@ window.renderTeam = renderTeam;
 // ---- UI wiring ----
 const $ = (sel) => document.querySelector(sel);
 const state = {
-  lang: (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en",
+  // English by default; ?lang=es opens the Spanish version (shareable link).
+  lang: new URLSearchParams(location.search).get("lang") === "es" ? "es" : "en",
   preset: null, goal: "", owner: "", platform: "openbot",
   roles: [], names: {}, approvals: []
 };
@@ -192,10 +205,23 @@ function roleRow(r) {
     placeholder: r.name[state.lang], value: state.names[r.id] || "", disabled: !checked,
     oninput: (e) => { state.names[r.id] = e.target.value; update(); }
   });
-  return el("div", { class: "role" + (checked ? " on" : "") },
+  return el("div", { class: "item" + (checked ? " on" : "") },
     box,
     el("label", { for: `role-${r.id}` }, el("strong", {}, r.name[state.lang]), el("span", {}, r.job[state.lang])),
     name);
+}
+
+function approvalRow(a) {
+  const on = state.approvals.includes(a.id);
+  return el("label", { class: "item check" + (on ? " on" : "") },
+    el("input", { type: "checkbox", checked: on,
+      onchange: (e) => {
+        state.approvals = e.target.checked ? [...state.approvals, a.id] : state.approvals.filter((x) => x !== a.id);
+        e.target.closest(".item").classList.toggle("on", e.target.checked);
+        update();
+      } }),
+    el("span", {}, a[state.lang]),
+    el("span", { class: "stamp", "aria-hidden": "true" }, "OK"));
 }
 
 // A preset fills the goal and the bots for a type of business. Approvals stay at the safe default (all ticked).
@@ -209,24 +235,83 @@ function applyPreset(p) {
   draw();
 }
 
-function presetChips() {
+function presetCards() {
+  const u = UI[state.lang];
   return (KIT.presets || []).map((p) => el("button", {
-    type: "button", class: "chip" + (state.preset === p.id ? " on" : ""),
+    type: "button", class: "preset",
     "aria-pressed": state.preset === p.id ? "true" : "false",
     onclick: () => applyPreset(p)
-  }, p.name[state.lang]));
+  }, el("strong", {}, p.name[state.lang]), el("span", {}, u.bots(p.roles.length))));
+}
+
+// Small Markdown-to-HTML for the subset renderTeam writes: headings, paragraphs,
+// tables, lists, **bold**, _quiet_ and ---. Escapes everything else.
+function mdToHtml(md, okHeading) {
+  const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const inline = (x) => esc(x)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|\s)_(.+?)_(?=\s|$|[.,:;])/g, '$1<span class="quiet">$2</span>');
+  const lines = md.split("\n");
+  const html = [];
+  let okNext = false; // only the first list under the approvals heading gets the OK stamps
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    let m;
+    if ((m = line.match(/^(#{1,3}) (.*)$/))) {
+      const lvl = m[1].length;
+      okNext = lvl === 2 && line === okHeading;
+      html.push(`<h${lvl}>${inline(m[2])}</h${lvl}>`);
+    } else if (line === "---") {
+      okNext = false;
+      html.push("<hr>");
+    } else if (line.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      i--;
+      const cells = (r) => r.slice(1, -1).split(" | ").map((c) => c.trim());
+      const [head, , ...body] = rows;
+      html.push("<table><thead><tr>" + cells(head).map((c) => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>" +
+        body.map((r) => "<tr>" + cells(r).map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>");
+    } else if (/^(- |\d+\. )/.test(line)) {
+      const ordered = /^\d+\. /.test(line);
+      const items = [];
+      while (i < lines.length && (ordered ? /^\d+\. /.test(lines[i]) : lines[i].startsWith("- "))) {
+        items.push(lines[i++].replace(/^(- |\d+\. )/, ""));
+      }
+      i--;
+      const ok = !ordered && okNext;
+      okNext = false;
+      const tag = ordered ? "ol" : "ul";
+      html.push(`<${tag}${ok ? ' class="ok"' : ""}>` + items.map((x) =>
+        `<li>${ok ? '<span class="stamp" aria-hidden="true">OK</span><span>' + inline(x) + "</span>" : inline(x)}</li>`).join("") + `</${tag}>`);
+    } else {
+      okNext = false;
+      html.push(`<p>${inline(line)}</p>`);
+    }
+  }
+  return html.join("");
+}
+
+function showTab(which) {
+  state.tab = which;
+  const doc = which === "doc";
+  $("#doc").hidden = !doc;
+  $("#preview").hidden = doc;
+  $("#tab-doc").setAttribute("aria-selected", String(doc));
+  $("#tab-md").setAttribute("aria-selected", String(!doc));
 }
 
 function draw() {
   const u = UI[state.lang];
   document.documentElement.lang = state.lang;
   document.title = u.title;
-  $("#title").textContent = u.title;
+  $("#title").textContent = u.heading;
   $("#lead").textContent = u.lead;
-  $("#lang").textContent = state.lang === "en" ? "ES" : "EN";
-  $("#lang").setAttribute("aria-label", state.lang === "en" ? "Cambiar a español" : "Switch to English");
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
   $("#presets-label").textContent = u.presets;
-  $("#presets").replaceChildren(...presetChips());
+  $("#presets").replaceChildren(...presetCards());
+  $("#about-label").textContent = u.about;
   $("#goal-label").textContent = u.goal;
   $("#goal").placeholder = u.goalPh;
   $("#owner-label").textContent = u.owner;
@@ -235,18 +320,16 @@ function draw() {
   $("#platform").replaceChildren(...PLATFORMS.map((p) =>
     el("option", { value: p.id, selected: p.id === state.platform }, typeof p.label === "string" ? p.label : p.label[state.lang])));
   $("#roles-label").textContent = u.roles;
-  $("#core").replaceChildren(el("h3", {}, u.core), ...KIT.roles.filter((r) => r.core).map(roleRow));
-  $("#optional").replaceChildren(el("h3", {}, u.optional), ...KIT.roles.filter((r) => !r.core).map(roleRow));
+  $("#core-label").textContent = u.core;
+  $("#optional-label").textContent = u.optional;
+  $("#core").replaceChildren(...KIT.roles.filter((r) => r.core).map(roleRow));
+  $("#optional").replaceChildren(...KIT.roles.filter((r) => !r.core).map(roleRow));
   $("#approvals-label").textContent = u.approvals;
   $("#approvals-hint").textContent = u.approvalsHint;
-  $("#approvals").replaceChildren(...KIT.approvals.map((a) => el("label", { class: "check" },
-    el("input", { type: "checkbox", checked: state.approvals.includes(a.id),
-      onchange: (e) => {
-        state.approvals = e.target.checked ? [...state.approvals, a.id] : state.approvals.filter((x) => x !== a.id);
-        update();
-      } }),
-    el("span", {}, a[state.lang]))));
+  $("#approvals").replaceChildren(...KIT.approvals.map(approvalRow));
   $("#output-label").textContent = u.output;
+  $("#tab-doc").textContent = u.tabDoc;
+  $("#tab-md").textContent = u.tabMd;
   $("#copy").textContent = u.copy;
   $("#download").textContent = u.download;
   $("#footer-text").textContent = u.footer;
@@ -256,24 +339,35 @@ function draw() {
 }
 
 function update() {
-  $("#preview").textContent = renderTeam(KIT, state);
+  const md = renderTeam(KIT, state);
+  $("#preview").textContent = md;
+  $("#doc").innerHTML = mdToHtml(md, MD[state.lang].approvals);
+  $("#meta").textContent = UI[state.lang].lines(md.split("\n").length);
+}
+
+function setLang(next) {
+  const from = state.lang;
+  if (next === from) return;
+  state.lang = next;
+  // An untouched preset goal follows the language switch.
+  const p = (KIT.presets || []).find((x) => x.id === state.preset);
+  if (p && state.goal === p.goal[from]) { state.goal = p.goal[state.lang]; $("#goal").value = state.goal; }
+  const url = new URL(location.href);
+  if (next === "es") url.searchParams.set("lang", "es"); else url.searchParams.delete("lang");
+  history.replaceState(null, "", url);
+  draw();
 }
 
 async function main() {
   KIT = await (await fetch("kit.json")).json();
   state.roles = KIT.roles.filter((r) => r.core).map((r) => r.id);
   state.approvals = KIT.approvals.map((a) => a.id);
-  $("#lang").addEventListener("click", () => {
-    const from = state.lang;
-    state.lang = from === "en" ? "es" : "en";
-    // An untouched preset goal follows the language switch.
-    const p = (KIT.presets || []).find((x) => x.id === state.preset);
-    if (p && state.goal === p.goal[from]) { state.goal = p.goal[state.lang]; $("#goal").value = state.goal; }
-    draw();
-  });
+  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  $("#tab-doc").addEventListener("click", () => showTab("doc"));
+  $("#tab-md").addEventListener("click", () => showTab("md"));
   $("#goal").addEventListener("input", (e) => {
     state.goal = e.target.value;
-    if (state.preset) { state.preset = null; $("#presets").replaceChildren(...presetChips()); }
+    if (state.preset) { state.preset = null; $("#presets").replaceChildren(...presetCards()); }
     update();
   });
   $("#owner").addEventListener("input", (e) => { state.owner = e.target.value; update(); });
@@ -289,6 +383,7 @@ async function main() {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
+  showTab("doc");
   draw();
 }
 
