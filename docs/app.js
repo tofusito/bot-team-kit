@@ -1,5 +1,7 @@
 // Bot Team Kit configurator. Runs fully in the browser; nothing is sent anywhere.
 
+import { loadAvatars, react, stillNode, syncBench } from "./team.js";
+
 const UI = {
   en: {
     title: "Bot Team Kit",
@@ -28,7 +30,8 @@ const UI = {
     download: "Download team.md",
     footer: "Unofficial community kit. Not affiliated with any bot platform.",
     inspired: "Builder and Reviewer are inspired by pstack",
-    source: "Source code"
+    source: "Source code",
+    team: "Your team"
   },
   es: {
     title: "Kit de equipo de bots",
@@ -57,7 +60,8 @@ const UI = {
     download: "Descargar team.md",
     footer: "Kit comunitario no oficial. Sin relación con ninguna plataforma de bots.",
     inspired: "Constructor y Revisor se inspiran en pstack",
-    source: "Código fuente"
+    source: "Código fuente",
+    team: "Tu equipo"
   }
 };
 
@@ -203,10 +207,11 @@ function roleRow(r) {
   const name = el("input", {
     type: "text", class: "rename", "aria-label": `${u.rename}: ${r.name[state.lang]}`,
     placeholder: r.name[state.lang], value: state.names[r.id] || "", disabled: !checked,
-    oninput: (e) => { state.names[r.id] = e.target.value; update(); }
+    oninput: (e) => { state.names[r.id] = e.target.value; update(); react([r.id], { mood: "happy" }, 900); }
   });
   return el("div", { class: "item" + (checked ? " on" : "") },
     box,
+    stillNode(r, 32),
     el("label", { for: `role-${r.id}` }, el("strong", {}, r.name[state.lang]), el("span", {}, r.job[state.lang])),
     name);
 }
@@ -219,6 +224,8 @@ function approvalRow(a) {
         state.approvals = e.target.checked ? [...state.approvals, a.id] : state.approvals.filter((x) => x !== a.id);
         e.target.closest(".item").classList.toggle("on", e.target.checked);
         update();
+        // The coordinator will have to wait for the owner on this one.
+        if (e.target.checked) react(["coordinator"], { state: "waiting" }, 1400);
       } }),
     el("span", {}, a[state.lang]),
     el("span", { class: "stamp", "aria-hidden": "true" }, "OK"));
@@ -233,6 +240,7 @@ function applyPreset(p) {
   state.approvals = KIT.approvals.map((a) => a.id);
   $("#goal").value = state.goal;
   draw();
+  react(null, { mood: "happy" }, 1400);
 }
 
 function presetCards() {
@@ -241,7 +249,10 @@ function presetCards() {
     type: "button", class: "preset",
     "aria-pressed": state.preset === p.id ? "true" : "false",
     onclick: () => applyPreset(p)
-  }, el("strong", {}, p.name[state.lang]), el("span", {}, u.bots(p.roles.length))));
+  }, el("strong", {}, p.name[state.lang]),
+    el("span", { class: "preset-meta" },
+      el("span", { class: "faces" }, ...p.roles.map((id) => stillNode(KIT.roles.find((r) => r.id === id), 20))),
+      u.bots(p.roles.length))));
 }
 
 // Small Markdown-to-HTML for the subset renderTeam writes: headings, paragraphs,
@@ -335,6 +346,7 @@ function draw() {
   $("#footer-text").textContent = u.footer;
   $("#inspired").textContent = u.inspired;
   $("#source").textContent = u.source;
+  $("#bench").setAttribute("aria-label", u.team);
   update();
 }
 
@@ -343,6 +355,9 @@ function update() {
   $("#preview").textContent = md;
   $("#doc").innerHTML = mdToHtml(md, MD[state.lang].approvals);
   $("#meta").textContent = UI[state.lang].lines(md.split("\n").length);
+  const L = (o) => o[state.lang];
+  syncBench($("#bench"), KIT.roles.filter((r) => state.roles.includes(r.id))
+    .map((role) => ({ role, name: (state.names[role.id] || "").trim() || L(role.name) })));
 }
 
 function setLang(next) {
@@ -359,7 +374,8 @@ function setLang(next) {
 }
 
 async function main() {
-  KIT = await (await fetch("kit.json")).json();
+  // Avatars are decoration: the configurator works without them.
+  [KIT] = await Promise.all([(await fetch("kit.json")).json(), loadAvatars().catch(() => {})]);
   state.roles = KIT.roles.filter((r) => r.core).map((r) => r.id);
   state.approvals = KIT.approvals.map((a) => a.id);
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
@@ -367,6 +383,7 @@ async function main() {
   $("#tab-md").addEventListener("click", () => showTab("md"));
   $("#goal").addEventListener("input", (e) => {
     state.goal = e.target.value;
+    react(["coordinator"], { state: "thinking" }, 900);
     if (state.preset) { state.preset = null; $("#presets").replaceChildren(...presetCards()); }
     update();
   });
@@ -375,12 +392,14 @@ async function main() {
   $("#copy").addEventListener("click", async () => {
     await navigator.clipboard.writeText($("#preview").textContent);
     const b = $("#copy"); b.textContent = UI[state.lang].copied;
+    react(null, { state: "done", mood: "happy" }, 2400);
     setTimeout(() => { b.textContent = UI[state.lang].copy; }, 1500);
   });
   $("#download").addEventListener("click", () => {
     const blob = new Blob([$("#preview").textContent], { type: "text/markdown" });
     const a = el("a", { href: URL.createObjectURL(blob), download: "team.md" });
     document.body.append(a); a.click(); a.remove();
+    react(null, { state: "done", mood: "happy" }, 2400);
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   showTab("doc");

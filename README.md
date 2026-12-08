@@ -65,9 +65,11 @@ This approach is inspired by [pstack](https://github.com/cursor/plugins/tree/mai
 
 ```
 docs/                 configurator (static site) and kit.json, the single source of truth
+docs/avatars.json     avatar shapes used by the roles (each role's shape and color is in kit.json)
+docs/vendor/          open-bot-avatar, vendored so the page loads nothing from other sites
 templates/en, es      role profiles and rules generated from kit.json
 scripts/              build_templates.py regenerates templates (--check fails on drift);
-                      check_kit.py validates roles, approvals, business presets,
+                      check_kit.py validates roles (and their avatars), approvals, business presets,
                       that every UI text exists in both languages and that the
                       page loads nothing from other sites
 ```
@@ -88,5 +90,7 @@ This is an independent project. It is not affiliated with or endorsed by OpenBot
 ## License
 
 [MIT](LICENSE)
+
+The bot characters are drawn with [open-bot-avatar](https://github.com/DominikScholz/open-bot-avatar) by Dominik Scholz (MIT), vendored unmodified in `docs/vendor/open-bot-avatar/` with its licence; the shapes come from its gallery.
 
 The page uses Instrument Sans and IBM Plex Mono, served from `docs/fonts/` under the SIL Open Font License (licence files next to the fonts). The interface was reworked with the [unslop](https://heydamir.design/unslop) method by Damir Sokolovsky (CC BY 4.0).

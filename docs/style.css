@@ -1,5 +1,6 @@
 /* Bot Team Kit. Direction: a desk with one paper brief on it, and an ink "OK" stamp
-   for every action that needs the owner. Quiet form on the left, the sheet is the moment. */
+   for every action that needs the owner. Quiet form on the left, the sheet is the moment.
+   The team you pick stands on the desk behind the sheet: one small character per bot. */
 
 @font-face {
   font-family: "Instrument Sans";
@@ -127,13 +128,16 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; ma
 .preset:hover { border-color: var(--line-strong); }
 .preset:active { transform: scale(0.98); }
 .preset strong { font-weight: 500; font-size: 15px; }
-.preset span { font: 400 12px/16px var(--mono); color: var(--muted); }
+.preset-meta { display: flex; align-items: center; gap: 8px; font: 400 12px/16px var(--mono); color: var(--muted); }
+.faces { display: flex; }
+.faces .face { width: 20px; height: 20px; }
+.faces .face + .face { margin-left: -5px; }
 .preset[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 /* lists of bots and approvals */
 .list { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
 .item {
-  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  display: grid; grid-template-columns: 16px 32px minmax(0, 1fr) auto; gap: 12px; align-items: center;
   min-height: 44px; padding: 10px 16px; border-top: 1px solid var(--line);
   transition: background-color 150ms var(--ease);
 }
@@ -142,6 +146,10 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; ma
 .item label { display: flex; flex-direction: column; cursor: pointer; min-width: 0; }
 .item label strong { font-weight: 500; font-size: 15px; line-height: 22px; }
 .item label span { font-size: 13px; line-height: 20px; color: var(--text-2); }
+/* each bot's face: full color when it's on the team, a grey cut-out when it isn't */
+.face { display: block; width: 32px; height: 32px; transition: filter 200ms var(--ease), opacity 200ms var(--ease); }
+.face svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.item:not(.on) .face { filter: grayscale(1); opacity: 0.4; }
 .item.check { grid-template-columns: 16px minmax(0, 1fr) 32px; cursor: pointer; font-size: 14px; line-height: 20px; }
 .item .rename { width: 144px; height: 32px; font-size: 14px; line-height: 20px; padding: 4px 10px; }
 .item .rename:disabled { opacity: 0.45; background: transparent; }
@@ -156,9 +164,32 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; ma
 .item.check:not(.on) .stamp { opacity: 0; }
 
 /* ---- the sheet on the desk ---- */
-.desk { position: sticky; top: 16px; margin-top: 32px; background: var(--desk); border-radius: 20px; padding: 24px; }
+.desk { position: sticky; top: 16px; margin-top: 32px; background: var(--desk); border-radius: 20px; padding: 16px 24px 24px; }
+
+/* the bench: the chosen bots, live, looking at the pointer */
+.bench {
+  list-style: none; margin: 0 0 4px; padding: 0 4px;
+  display: flex; align-items: flex-end; gap: 4px; min-height: 96px;
+}
+/* bots shrink to fit the desk instead of falling off its edge */
+.bot { flex: 0 1 64px; min-width: 28px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  animation: arrive 360ms var(--ease) both; }
+.bot-avatar { width: min(56px, 100%); aspect-ratio: 1; }
+.bot.lead { flex-basis: 80px; }
+.bot.lead .bot-avatar { width: min(72px, 100%); }
+.bot-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 11px/16px var(--mono); color: var(--muted); }
+.bot.lead .bot-name { color: var(--text-2); }
+/* a big team: names move to the tooltip (still read out by screen readers);
+   the role list next to the bench names every bot anyway */
+.bench.crowded { gap: 2px; min-height: 72px; }
+.bench.crowded .bot { flex-basis: 48px; }
+.bench.crowded .bot.lead { flex-basis: 60px; }
+.bench.crowded .bot-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+
 .sheet {
-  display: flex; flex-direction: column; max-height: calc(100vh - 80px); min-height: 480px;
+  display: flex; flex-direction: column; max-height: calc(100vh - 200px); min-height: 380px;
   background: var(--paper); border-radius: 8px; box-shadow: var(--shadow);
 }
 .sheet-bar {
@@ -230,12 +261,12 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 24px; paddi
   .step > :not(h2), .sub { margin-left: 0; }
   .presets, .row { grid-template-columns: 1fr; }
   .row .field + .field { margin-top: 12px; }
-  .item { grid-template-columns: 16px minmax(0, 1fr); }
-  .item .rename { grid-column: 2; width: 100%; }
+  .item { grid-template-columns: 16px 32px minmax(0, 1fr); }
+  .item .rename { grid-column: 3; width: 100%; }
   .item:not(.on) .rename { display: none; }
   .item.check { grid-template-columns: 16px minmax(0, 1fr) 32px; }
   .doc, pre { padding: 24px 20px; }
   .sheet-bar { padding-left: 16px; }
   .meta { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
