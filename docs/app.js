@@ -83,7 +83,7 @@ const MD = {
     head: "# Montaje del equipo de bots",
     intro: (owner) => `Eres el **Coordinador** de un nuevo equipo de bots para ${owner}. Lee todo este fichero y monta el equipo como indica **Montaje**. Mientras el equipo no exista, haces tú el trabajo y sigues las mismas reglas.`,
     goal: "## Objetivo",
-    noGoal: "_Sin definir. Pregúntáselo al dueño en una sola pregunta._",
+    noGoal: "_Sin definir. Pregúntaselo al dueño en una sola pregunta._",
     team: "## Equipo",
     bot: "Bot", job: "Trabajo",
     rules: "## Reglas para todos los bots",
