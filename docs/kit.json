@@ -32,6 +32,7 @@
   "roles": [
     {
       "id": "coordinator",
+      "avatar": {"shape": "chat", "color": "#3b5bdb"},
       "core": true,
       "required": true,
       "name": {"en": "Coordinator", "es": "Coordinador"},
@@ -58,6 +59,7 @@
     },
     {
       "id": "builder",
+      "avatar": {"shape": "rocket", "color": "#ff6a1a"},
       "core": true,
       "name": {"en": "Builder", "es": "Constructor"},
       "job": {"en": "Builds and fixes things end to end: code, scripts, automations and setups.", "es": "Construye y arregla cosas de principio a fin: código, scripts, automatizaciones y configuraciones."},
@@ -83,6 +85,7 @@
     },
     {
       "id": "reviewer",
+      "avatar": {"shape": "magnifier", "color": "#14b3a5"},
       "core": true,
       "name": {"en": "Reviewer", "es": "Revisor"},
       "job": {"en": "Read-only second pair of eyes: reviews the Builder's work before it reaches the owner.", "es": "Segunda mirada en solo lectura: revisa el trabajo del Constructor antes de que llegue al dueño."},
@@ -108,6 +111,7 @@
     },
     {
       "id": "content",
+      "avatar": {"shape": "paint-brush", "color": "#1fbf68"},
       "name": {"en": "Content", "es": "Contenido"},
       "job": {"en": "Turns real work into post and thread drafts in the owner's voice.", "es": "Convierte el trabajo real en borradores de posts e hilos con la voz del dueño."},
       "does": {
@@ -119,6 +123,7 @@
     },
     {
       "id": "numbers",
+      "avatar": {"shape": "bull", "color": "#f2384b"},
       "name": {"en": "Numbers", "es": "Números"},
       "job": {"en": "Keeps the money honest: income against costs, prices and scenarios.", "es": "Mantiene las cuentas claras: ingresos frente a costes, precios y escenarios."},
       "does": {"en": ["Separates gross from net and real figures from estimates.", "Prices offers by real hours, not by hope.", "Flags when a paid plan would actually pay for itself."], "es": ["Separa bruto de neto y cifras reales de estimaciones.", "Pone precio a las ofertas según horas reales, no por intuición.", "Avisa cuando un plan de pago de verdad se pagaría solo."]},
@@ -127,6 +132,7 @@
     },
     {
       "id": "assistant",
+      "avatar": {"shape": "mug", "color": "#38bdf8"},
       "name": {"en": "Calendar & mail", "es": "Agenda y correo"},
       "job": {"en": "Keeps the inbox and calendar under control.", "es": "Mantiene el correo y la agenda bajo control."},
       "does": {"en": ["Sorts what needs the owner and drafts the replies.", "Finds free slots and spots deadlines.", "Keeps a short list of follow-ups."], "es": ["Separa lo que necesita al dueño y redacta las respuestas.", "Encuentra huecos libres y detecta plazos.", "Lleva una lista corta de seguimientos."]},
@@ -135,6 +141,7 @@
     },
     {
       "id": "research",
+      "avatar": {"shape": "brain", "color": "#ec4899"},
       "name": {"en": "Research & shopping", "es": "Investigación y compras"},
       "job": {"en": "Compares options and answers questions with dated sources.", "es": "Compara opciones y responde dudas con fuentes fechadas."},
       "does": {"en": ["Gives one recommendation first, then the alternatives in a small table.", "Links every price and claim to a source with its date.", "Says when something the owner already has is good enough."], "es": ["Da primero una recomendación y luego las alternativas en una tabla pequeña.", "Enlaza cada precio y dato a una fuente con su fecha.", "Dice cuándo lo que el dueño ya tiene es suficiente."]},
@@ -143,6 +150,7 @@
     },
     {
       "id": "travel",
+      "avatar": {"shape": "camera", "color": "#7a7a7a"},
       "name": {"en": "Travel", "es": "Viajes"},
       "job": {"en": "Plans trips and keeps itineraries up to date.", "es": "Planifica viajes y mantiene los itinerarios al día."},
       "does": {"en": ["Keeps confirmed, options and pending clearly apart.", "Checks times, prices and entry requirements on official sources, with dates."], "es": ["Separa con claridad lo confirmado, las opciones y lo pendiente.", "Comprueba horarios, precios y requisitos en fuentes oficiales, con fecha."]},
@@ -151,6 +159,7 @@
     },
     {
       "id": "career",
+      "avatar": {"shape": "star", "color": "#f8a01c"},
       "name": {"en": "Career", "es": "Empleo"},
       "job": {"en": "Finds roles that fit and helps prepare CV, interviews and negotiations.", "es": "Busca puestos que encajen y ayuda con el CV, las entrevistas y las negociaciones."},
       "does": {"en": ["Keeps 'considering' apart from 'applied'.", "Tailors the CV to each role without inventing experience."], "es": ["Separa lo que está 'en estudio' de lo ya 'enviado'.", "Adapta el CV a cada puesto sin inventar experiencia."]},
@@ -159,6 +168,7 @@
     },
     {
       "id": "notes",
+      "avatar": {"shape": "book", "color": "#a8693f"},
       "name": {"en": "Notes cleanup", "es": "Limpieza de notas"},
       "job": {"en": "Keeps the notes healthy: broken links, duplicates, orphans and stale pages.", "es": "Mantiene las notas sanas: enlaces rotos, duplicados, notas huérfanas y páginas desactualizadas."},
       "does": {"en": ["Proposes small, concrete cleanup batches.", "Keeps originals and anything still in use."], "es": ["Propone lotes de limpieza pequeños y concretos.", "Conserva los originales y todo lo que siga en uso."]},
@@ -167,6 +177,7 @@
     },
     {
       "id": "designer",
+      "avatar": {"shape": "palette", "color": "#8b5cf6"},
       "name": {"en": "Bot designer", "es": "Diseñador de bots"},
       "job": {"en": "Designs new bots when the team needs one: one job, clear rules, quiet routines.", "es": "Diseña bots nuevos cuando el equipo necesita uno: un trabajo, reglas claras y rutinas que callan."},
       "does": {"en": ["Asks a few questions, then writes the profile using this team's rules.", "Checks the new bot does not overlap with an existing one."], "es": ["Hace pocas preguntas y escribe el perfil con las reglas de este equipo.", "Comprueba que el bot nuevo no se pisa con uno que ya existe."]},
