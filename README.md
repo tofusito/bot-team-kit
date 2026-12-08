@@ -4,6 +4,8 @@ A small kit for running a team of AI bots that work for one person. It gives you
 
 Everything a bot makes is a draft. You stay in charge of anything that publishes, sends, spends or deletes.
 
+[![The Bot Team Kit configurator: pick roles, set a goal, get team.md](assets/configurator.png)](https://tofusito.github.io/bot-team-kit/)
+
 ## Quick start
 
 1. Open the configurator: **[tofusito.github.io/bot-team-kit](https://tofusito.github.io/bot-team-kit/)** (source in [`docs/`](docs/)). It runs fully in the browser, with no account and no server.
