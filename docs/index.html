@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bot Team Kit</title>
+  <meta name="description" content="Pick your bots, set a goal and the actions that need your OK, and get one Markdown file for your coordinator bot.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="title">Bot Team Kit</h1>
+      <p id="lead"></p>
+    </div>
+    <button id="lang" type="button" class="ghost">ES</button>
+  </header>
+
+  <main>
+    <form id="form" onsubmit="return false">
+      <label class="field">
+        <span id="goal-label"></span>
+        <textarea id="goal" rows="2"></textarea>
+      </label>
+      <div class="row">
+        <label class="field">
+          <span id="owner-label"></span>
+          <input id="owner" type="text" autocomplete="off">
+        </label>
+        <label class="field">
+          <span id="platform-label"></span>
+          <select id="platform"></select>
+        </label>
+      </div>
+
+      <fieldset>
+        <legend id="roles-label"></legend>
+        <div id="core" class="group"></div>
+        <div id="optional" class="group"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend id="approvals-label"></legend>
+        <p id="approvals-hint" class="hint"></p>
+        <div id="approvals" class="checks"></div>
+      </fieldset>
+    </form>
+
+    <section class="output" aria-labelledby="output-label">
+      <div class="bar">
+        <h2 id="output-label"></h2>
+        <div class="actions">
+          <button id="copy" type="button" class="ghost"></button>
+          <button id="download" type="button"></button>
+        </div>
+      </div>
+      <pre id="preview" tabindex="0"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <span id="footer-text"></span>
+    · <a href="https://github.com/backnotprop/pstack" id="inspired"></a>
+    · <a id="source" href="#"></a>
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    // Link to the repo without hard-coding the account: works on <user>.github.io/<repo>/.
+    (function () {
+      var a = document.getElementById("source");
+      var host = location.hostname;
+      var repo = location.pathname.split("/").filter(Boolean)[0];
+      if (host.endsWith(".github.io") && repo) a.href = "https://github.com/" + host.split(".")[0] + "/" + repo;
+      else a.href = "../";
+    })();
+  </script>
+</body>
+</html>
