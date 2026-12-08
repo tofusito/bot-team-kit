@@ -1,0 +1,261 @@
+// Bot Team Kit configurator. Runs fully in the browser; nothing is sent anywhere.
+
+const UI = {
+  en: {
+    title: "Bot Team Kit",
+    lead: "Pick your bots, set a goal and the actions that need your OK. You get one Markdown file to give to your coordinator bot, which sets up the rest.",
+    goal: "What should this team help you with?",
+    goalPh: "e.g. Ship small automation projects for clients and share them on X",
+    owner: "What should the bots call you?",
+    ownerPh: "e.g. Alex",
+    roles: "Bots",
+    core: "Core",
+    optional: "Optional",
+    rename: "Name",
+    approvals: "Needs your OK",
+    approvalsHint: "Unticked actions are allowed without asking. Keep the risky ones ticked.",
+    platform: "Platform",
+    output: "Your team file",
+    copy: "Copy",
+    copied: "Copied",
+    download: "Download team.md",
+    footer: "Unofficial community kit. Not affiliated with any bot platform.",
+    inspired: "Builder and Reviewer are inspired by pstack",
+    source: "Source"
+  },
+  es: {
+    title: "Kit de equipo de bots",
+    lead: "Elige tus bots, un objetivo y qué acciones necesitan tu OK. Te llevas un único Markdown para dárselo a tu bot coordinador, que monta el resto.",
+    goal: "¿Para qué quieres este equipo?",
+    goalPh: "p. ej. Sacar pequeños proyectos de automatización para clientes y contarlos en X",
+    owner: "¿Cómo deben llamarte los bots?",
+    ownerPh: "p. ej. Alex",
+    roles: "Bots",
+    core: "Núcleo",
+    optional: "Opcionales",
+    rename: "Nombre",
+    approvals: "Necesita tu OK",
+    approvalsHint: "Lo que no marques se puede hacer sin preguntar. Deja marcado lo arriesgado.",
+    platform: "Plataforma",
+    output: "Tu fichero del equipo",
+    copy: "Copiar",
+    copied: "Copiado",
+    download: "Descargar team.md",
+    footer: "Kit comunitario no oficial. Sin relación con ninguna plataforma de bots.",
+    inspired: "Constructor y Revisor se inspiran en pstack",
+    source: "Código"
+  }
+};
+
+// Text used inside the generated file.
+const MD = {
+  en: {
+    head: "# Bot team setup",
+    intro: (owner) => `You are the **Coordinator** of a new bot team for ${owner}. Read this whole file, then set the team up as described in **Setup**. Until the team exists, you do the work yourself and follow the same rules.`,
+    goal: "## Goal",
+    noGoal: "_Not set yet. Ask the owner in one question._",
+    team: "## Team",
+    bot: "Bot", job: "Job",
+    rules: "## Rules for every bot",
+    approvals: "## Needs the owner's OK",
+    noApprovals: "_Nothing. The owner chose to allow every action. Still report every action you take._",
+    free: "Allowed without asking:",
+    profiles: "## Bot profiles",
+    does: "**Does**", never: "**Never**", routine: "**Routine**",
+    profileNote: "Give each bot its own section below as its instructions, plus the Goal, the Rules and the approvals list above.",
+    setup: "## Setup",
+    steps: (platform) => [
+      "Show the owner the team you are about to create (names and one-line jobs) and wait for an OK.",
+      platform === "grok"
+        ? "Create each bot and paste its profile, the Goal, the Rules and the approvals list into its instructions. If the platform has no direct handover between bots, the owner relays tasks; say so."
+        : platform === "openbot"
+          ? "Create each bot with its name, its one-line job as the title and its profile as instructions. Add the Goal, the Rules and the approvals list to every bot."
+          : "Create each bot in your platform and paste its profile, the Goal, the Rules and the approvals list into its instructions.",
+      "Set up only the routines listed in the profiles, each one silent when there is nothing new.",
+      "Run one small test task through the team and report what each bot did.",
+      "Give the owner a short summary: what exists, what was tested, what is pending."
+    ],
+    pair: "Builder and Reviewer work as a pair: the Builder never reviews its own work, and nothing non-trivial reaches the owner before the Reviewer has seen it.",
+    owner: "the owner",
+    generated: "Generated with Bot Team Kit (unofficial)."
+  },
+  es: {
+    head: "# Montaje del equipo de bots",
+    intro: (owner) => `Eres el **Coordinador** de un nuevo equipo de bots para ${owner}. Lee todo este fichero y monta el equipo como indica **Montaje**. Mientras el equipo no exista, haces tú el trabajo y sigues las mismas reglas.`,
+    goal: "## Objetivo",
+    noGoal: "_Sin definir. Pregúntáselo al dueño en una sola pregunta._",
+    team: "## Equipo",
+    bot: "Bot", job: "Trabajo",
+    rules: "## Reglas para todos los bots",
+    approvals: "## Necesita el OK del dueño",
+    noApprovals: "_Nada. El dueño ha permitido todas las acciones. Aun así, informa de cada acción que hagas._",
+    free: "Permitido sin preguntar:",
+    profiles: "## Perfiles de los bots",
+    does: "**Hace**", never: "**Nunca**", routine: "**Rutina**",
+    profileNote: "Da a cada bot su sección de abajo como instrucciones, junto con el Objetivo, las Reglas y la lista de aprobaciones de arriba.",
+    setup: "## Montaje",
+    steps: (platform) => [
+      "Enseña al dueño el equipo que vas a crear (nombres y trabajo en una línea) y espera su OK.",
+      platform === "grok"
+        ? "Crea cada bot y pega en sus instrucciones su perfil, el Objetivo, las Reglas y la lista de aprobaciones. Si la plataforma no permite pasar tareas entre bots, el dueño hace de enlace; díselo."
+        : platform === "openbot"
+          ? "Crea cada bot con su nombre, su trabajo en una línea como título y su perfil como instrucciones. Añade a todos el Objetivo, las Reglas y la lista de aprobaciones."
+          : "Crea cada bot en tu plataforma y pega en sus instrucciones su perfil, el Objetivo, las Reglas y la lista de aprobaciones.",
+      "Configura solo las rutinas que aparecen en los perfiles, y que todas callen si no hay nada nuevo.",
+      "Pasa una tarea de prueba pequeña por el equipo e informa de lo que hizo cada bot.",
+      "Da al dueño un resumen corto: qué existe, qué se ha probado y qué queda pendiente."
+    ],
+    pair: "Constructor y Revisor trabajan en pareja: el Constructor nunca revisa su propio trabajo y nada no trivial llega al dueño sin que el Revisor lo haya visto.",
+    owner: "el dueño",
+    generated: "Generado con el Kit de equipo de bots (no oficial)."
+  }
+};
+
+const PLATFORMS = [
+  { id: "openbot", label: "OpenBot" },
+  { id: "grok", label: "Grok Bot" },
+  { id: "other", label: { en: "Other", es: "Otra" } }
+];
+
+// Pure: state -> markdown. Exported for tests via window.renderTeam.
+function renderTeam(kit, s) {
+  const t = MD[s.lang];
+  const L = (o) => o[s.lang];
+  const roles = kit.roles.filter((r) => s.roles.includes(r.id));
+  const nameOf = (r) => (s.names[r.id] || "").trim() || L(r.name);
+  const owner = s.owner.trim() || t.owner;
+  const out = [t.head, "", t.intro(owner), "", t.goal, "", s.goal.trim() || t.noGoal, "", t.team, "",
+    `| ${t.bot} | ${t.job} |`, "| --- | --- |"];
+  for (const r of roles) out.push(`| ${nameOf(r)} | ${L(r.job)} |`);
+  out.push("", t.rules, "");
+  L(kit.rules).forEach((rule, i) => out.push(`${i + 1}. ${rule}`));
+  if (s.roles.includes("builder") && s.roles.includes("reviewer")) out.push(`${L(kit.rules).length + 1}. ${t.pair}`);
+  out.push("", t.approvals, "");
+  const needs = kit.approvals.filter((a) => s.approvals.includes(a.id));
+  const free = kit.approvals.filter((a) => !s.approvals.includes(a.id));
+  if (needs.length) needs.forEach((a) => out.push(`- ${L(a)}`)); else out.push(t.noApprovals);
+  if (free.length) { out.push("", t.free); free.forEach((a) => out.push(`- ${L(a)}`)); }
+  out.push("", t.profiles, "", t.profileNote);
+  for (const r of roles) {
+    out.push("", `### ${nameOf(r)}`, "", L(r.job), "", t.does);
+    L(r.does).forEach((d) => out.push(`- ${d}`));
+    out.push("", t.never);
+    L(r.never).forEach((d) => out.push(`- ${d}`));
+    if (r.routine) out.push("", `${t.routine}: ${L(r.routine)}`);
+  }
+  out.push("", t.setup, "");
+  t.steps(s.platform).forEach((step, i) => out.push(`${i + 1}. ${step}`));
+  out.push("", "---", `_${t.generated}_`, "");
+  // Core role names appear inside other roles' text ("reviews the Builder's work"); keep them in sync with renames.
+  let md = out.join("\n");
+  for (const r of roles.filter((x) => x.core && nameOf(x) !== L(x.name))) {
+    md = md.replace(new RegExp(`\\b${L(r.name)}\\b`, "g"), () => nameOf(r));
+  }
+  return md;
+}
+window.renderTeam = renderTeam;
+
+// ---- UI wiring ----
+const $ = (sel) => document.querySelector(sel);
+const state = {
+  lang: (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en",
+  goal: "", owner: "", platform: "openbot",
+  roles: [], names: {}, approvals: []
+};
+let KIT;
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, "");
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) n.append(kid);
+  return n;
+}
+
+function roleRow(r) {
+  const u = UI[state.lang];
+  const checked = state.roles.includes(r.id);
+  const box = el("input", {
+    type: "checkbox", id: `role-${r.id}`, checked, disabled: !!r.required,
+    onchange: (e) => {
+      state.roles = e.target.checked ? [...state.roles, r.id] : state.roles.filter((x) => x !== r.id);
+      draw();
+    }
+  });
+  const name = el("input", {
+    type: "text", class: "rename", "aria-label": `${u.rename}: ${r.name[state.lang]}`,
+    placeholder: r.name[state.lang], value: state.names[r.id] || "", disabled: !checked,
+    oninput: (e) => { state.names[r.id] = e.target.value; update(); }
+  });
+  return el("div", { class: "role" + (checked ? " on" : "") },
+    box,
+    el("label", { for: `role-${r.id}` }, el("strong", {}, r.name[state.lang]), el("span", {}, r.job[state.lang])),
+    name);
+}
+
+function draw() {
+  const u = UI[state.lang];
+  document.documentElement.lang = state.lang;
+  document.title = u.title;
+  $("#title").textContent = u.title;
+  $("#lead").textContent = u.lead;
+  $("#lang").textContent = state.lang === "en" ? "ES" : "EN";
+  $("#lang").setAttribute("aria-label", state.lang === "en" ? "Cambiar a español" : "Switch to English");
+  $("#goal-label").textContent = u.goal;
+  $("#goal").placeholder = u.goalPh;
+  $("#owner-label").textContent = u.owner;
+  $("#owner").placeholder = u.ownerPh;
+  $("#platform-label").textContent = u.platform;
+  $("#platform").replaceChildren(...PLATFORMS.map((p) =>
+    el("option", { value: p.id, selected: p.id === state.platform }, typeof p.label === "string" ? p.label : p.label[state.lang])));
+  $("#roles-label").textContent = u.roles;
+  $("#core").replaceChildren(el("h3", {}, u.core), ...KIT.roles.filter((r) => r.core).map(roleRow));
+  $("#optional").replaceChildren(el("h3", {}, u.optional), ...KIT.roles.filter((r) => !r.core).map(roleRow));
+  $("#approvals-label").textContent = u.approvals;
+  $("#approvals-hint").textContent = u.approvalsHint;
+  $("#approvals").replaceChildren(...KIT.approvals.map((a) => el("label", { class: "check" },
+    el("input", { type: "checkbox", checked: state.approvals.includes(a.id),
+      onchange: (e) => {
+        state.approvals = e.target.checked ? [...state.approvals, a.id] : state.approvals.filter((x) => x !== a.id);
+        update();
+      } }),
+    el("span", {}, a[state.lang]))));
+  $("#output-label").textContent = u.output;
+  $("#copy").textContent = u.copy;
+  $("#download").textContent = u.download;
+  $("#footer-text").textContent = u.footer;
+  $("#inspired").textContent = u.inspired;
+  $("#source").textContent = u.source;
+  update();
+}
+
+function update() {
+  $("#preview").textContent = renderTeam(KIT, state);
+}
+
+async function main() {
+  KIT = await (await fetch("kit.json")).json();
+  state.roles = KIT.roles.filter((r) => r.core).map((r) => r.id);
+  state.approvals = KIT.approvals.map((a) => a.id);
+  $("#lang").addEventListener("click", () => { state.lang = state.lang === "en" ? "es" : "en"; draw(); });
+  $("#goal").addEventListener("input", (e) => { state.goal = e.target.value; update(); });
+  $("#owner").addEventListener("input", (e) => { state.owner = e.target.value; update(); });
+  $("#platform").addEventListener("change", (e) => { state.platform = e.target.value; update(); });
+  $("#copy").addEventListener("click", async () => {
+    await navigator.clipboard.writeText($("#preview").textContent);
+    const b = $("#copy"); b.textContent = UI[state.lang].copied;
+    setTimeout(() => { b.textContent = UI[state.lang].copy; }, 1500);
+  });
+  $("#download").addEventListener("click", () => {
+    const blob = new Blob([$("#preview").textContent], { type: "text/markdown" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: "team.md" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  draw();
+}
+
+main();
