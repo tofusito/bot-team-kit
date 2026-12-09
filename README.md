@@ -9,7 +9,7 @@ Everything a bot makes is a draft. You stay in charge of anything that publishes
 ## Quick start
 
 1. Open the configurator: **[tofusito.github.io/bot-team-kit](https://tofusito.github.io/bot-team-kit/)** (source in [`docs/`](docs/)). It runs fully in the browser, with no account and no server. It opens in English; [`?lang=es`](https://tofusito.github.io/bot-team-kit/?lang=es) opens it in Spanish.
-2. Start from an example (small shop, accounting or advisory firm, dev team, freelancer) or pick your roles yourself, write the team's goal and tick the actions that need your OK.
+2. Start from an example (small shop, social media, accounting or advisory firm, dev team, freelancer) or pick your roles yourself, write the team's goal and tick the actions that need your OK.
 3. Copy or download `team.md`.
 4. Create the coordinator bot and paste `team.md` into its instructions.
 5. Ask the coordinator to set up the other bots one by one from the profiles in that file.
