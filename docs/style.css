@@ -119,6 +119,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; ma
 
 /* examples */
 .presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.presets > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .preset {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
   font: inherit; color: var(--text); background: var(--paper); cursor: pointer;

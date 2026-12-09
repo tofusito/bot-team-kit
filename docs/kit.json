@@ -193,6 +193,12 @@
       "roles": ["coordinator", "assistant", "numbers", "content"]
     },
     {
+      "id": "social",
+      "name": {"en": "Social media", "es": "Redes sociales"},
+      "goal": {"en": "Keep my social accounts alive without losing my voice: spot what is moving in my niche, draft posts in my style and leave every post for me to publish.", "es": "Mantener vivas mis redes sin perder mi voz: ver qué se mueve en mi sector, preparar borradores con mi estilo y dejarme a mí publicar cada post."},
+      "roles": ["coordinator", "research", "content"]
+    },
+    {
       "id": "advisory",
       "name": {"en": "Accounting or advisory firm", "es": "Gestoría o asesoría"},
       "goal": {"en": "Keep client paperwork moving: sort incoming documents and emails, track deadlines and prepare reply drafts that I review.", "es": "Que el papeleo de los clientes no se atasque: ordenar los documentos y correos que llegan, vigilar plazos y preparar borradores de respuesta que reviso yo."},
