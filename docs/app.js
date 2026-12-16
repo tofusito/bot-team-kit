@@ -22,6 +22,7 @@ const UI = {
     approvalsHint: "Unticked actions are allowed without asking. Keep the risky ones ticked.",
     dark: "Dark mode",
     language: "Language",
+    empty: "Choose an example or edit your team to preview team.md.",
     output: "Your team file",
     tabDoc: "Preview",
     tabMd: "Markdown",
@@ -52,6 +53,7 @@ const UI = {
     approvalsHint: "Lo que no marques se puede hacer sin preguntar. Deja marcado lo arriesgado.",
     dark: "Modo oscuro",
     language: "Idioma",
+    empty: "Elige un ejemplo o edita tu equipo para ver team.md.",
     output: "Tu fichero del equipo",
     tabDoc: "Vista previa",
     tabMd: "Markdown",
@@ -187,7 +189,8 @@ function roleRow(r) {
     type: "checkbox", id: `role-${r.id}`, checked, disabled: !!r.required,
     onchange: (e) => {
       state.roles = e.target.checked ? [...state.roles, r.id] : state.roles.filter((x) => x !== r.id);
-      draw();
+      draw(true);
+      document.getElementById(e.target.id).focus({ preventScroll: true });
     }
   });
   const name = el("input", {
@@ -223,7 +226,8 @@ function applyPreset(p) {
   state.names = {};
   state.approvals = KIT.approvals.map((a) => a.id);
   $("#goal").value = state.goal;
-  draw();
+  draw(true);
+  $('.preset[aria-pressed="true"]').focus({ preventScroll: true });
 }
 
 function presetCards() {
@@ -296,7 +300,7 @@ function showTab(which) {
   $("#tab-md").setAttribute("aria-selected", String(!doc));
 }
 
-function draw() {
+function draw(changed = false) {
   const u = UI[state.lang];
   document.documentElement.lang = state.lang;
   document.title = u.title;
@@ -328,17 +332,38 @@ function draw() {
   $("#footer-text").textContent = u.footer;
   $("#source").textContent = u.source;
   $("#bench").setAttribute("aria-label", u.team);
-  update();
+  $("#empty").textContent = u.empty;
+  update(changed);
 }
 
-function update() {
+let nodTimer;
+function update(changed = true) {
+  const bench = $("#bench");
+  const L = (o) => o[state.lang];
+  syncBench(bench, KIT.roles.filter((r) => state.roles.includes(r.id))
+    .map((role) => ({ role, name: (state.names[role.id] || "").trim() || L(role.name) })));
+  if (changed) {
+    $("#empty").hidden = true;
+    $(".sheet").hidden = false;
+    clearTimeout(nodTimer);
+    const typing = document.activeElement.matches('textarea, input[type="text"]');
+    nodTimer = setTimeout(() => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      bench.querySelectorAll(".face").forEach((face, i) => {
+        face.getAnimations().forEach(animation => animation.cancel());
+        face.animate([
+          { transform: "translateY(0)" },
+          { transform: "translateY(3px) scaleY(.95)", offset: .4 },
+          { transform: "translateY(0)" }
+        ], { duration: 280, delay: i * 24, easing: "ease-in-out" });
+      });
+    }, typing ? 450 : 0);
+  }
+  if ($(".sheet").hidden) return;
   const md = renderTeam(KIT, state);
   $("#preview").textContent = md;
   $("#doc").innerHTML = mdToHtml(md, MD[state.lang].approvals);
   $("#meta").textContent = UI[state.lang].lines(md.split("\n").length);
-  const L = (o) => o[state.lang];
-  syncBench($("#bench"), KIT.roles.filter((r) => state.roles.includes(r.id))
-    .map((role) => ({ role, name: (state.names[role.id] || "").trim() || L(role.name) })));
 }
 
 function setLang(next) {
@@ -368,6 +393,12 @@ async function main() {
   state.roles = KIT.roles.filter((r) => r.core).map((r) => r.id);
   state.approvals = KIT.approvals.map((a) => a.id);
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  $(".tabs").addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    showTab(state.tab === "doc" ? "md" : "doc");
+    $('.tabs [aria-selected="true"]').focus();
+  });
   $("#tab-doc").addEventListener("click", () => showTab("doc"));
   $("#tab-md").addEventListener("click", () => showTab("md"));
   $("#goal").addEventListener("input", (e) => {
