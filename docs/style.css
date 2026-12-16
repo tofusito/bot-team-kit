@@ -36,7 +36,7 @@ a:hover { text-decoration-color: currentColor; }
 .top, .top-links, .lang { display: flex; align-items: center; }
 .top { justify-content: space-between; min-height: 76px; }
 .wordmark { font-size: 26px; font-weight: bold; letter-spacing: -.06em; }
-
+.wordmark span, #zen-mode { color: var(--ink); }
 .top-links { gap: 16px; font-size: 14px; }
 .top-links button, .tabs button {
   background: none; border: 0; color: var(--muted); font: inherit;
