@@ -140,8 +140,6 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; ma
 .bot { flex: 0 1 64px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
   animation: arrive 360ms var(--ease) both; }
 .bot .face { height: auto; width: min(56px, 100%); aspect-ratio: 1; }
-.bot.lead { flex-basis: 80px; }
-.bot.lead .face { height: auto; width: min(72px, 100%); }
 .bot-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 500 11px/16px var(--sans); color: var(--muted); }
 .bot.lead .bot-name { color: var(--muted); }
@@ -149,7 +147,6 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; ma
    the role list next to the bench names every bot anyway */
 .bench.crowded { gap: 2px; min-height: 72px; }
 .bench.crowded .bot { flex-basis: 48px; }
-.bench.crowded .bot.lead { flex-basis: 60px; }
 .bench.crowded .bot-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .bot g { transform-origin: center; animation: blink 6s infinite; }
 .bot:nth-child(3n+2) g { animation-delay: -2.2s; }
