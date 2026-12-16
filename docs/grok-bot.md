@@ -16,7 +16,7 @@ This guide is not affiliated with or endorsed by xAI. Feature names can change; 
 
 ## Steps
 
-1. In the configurator, choose **Grok Bot** as the platform and download `team.md`.
+1. In the configurator, configure your team and download `team.md`.
 2. Create the coordinator first and give it the whole file.
 3. Ask it to list the bots it will create and approve the list.
 4. Create each bot with its section of the file as instructions.
