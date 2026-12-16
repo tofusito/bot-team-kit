@@ -1,6 +1,6 @@
 // Bot Team Kit configurator. Runs fully in the browser; nothing is sent anywhere.
 
-import { loadAvatars, react, stillNode, syncBench } from "./team.js";
+import { stillNode, syncBench } from "./zen.js";
 
 const UI = {
   en: {
@@ -11,7 +11,7 @@ const UI = {
     bots: (n) => `${n} bots`,
     about: "Goal",
     goal: "What should this team help you with?",
-    goalPh: "e.g. Ship small automation projects for clients and share them on X",
+    goalPh: "e.g. Ship small automation projects for clients and share them on social media",
     owner: "What should the bots call you?",
     ownerPh: "Alex",
     roles: "Bots",
@@ -20,7 +20,8 @@ const UI = {
     rename: "Name",
     approvals: "Needs your OK",
     approvalsHint: "Unticked actions are allowed without asking. Keep the risky ones ticked.",
-    platform: "Platform",
+    dark: "Dark mode",
+    language: "Language",
     output: "Your team file",
     tabDoc: "Preview",
     tabMd: "Markdown",
@@ -29,7 +30,6 @@ const UI = {
     copied: "Copied",
     download: "Download team.md",
     footer: "Unofficial community kit. Not affiliated with any bot platform.",
-    inspired: "Builder and Reviewer are inspired by pstack",
     source: "Source code",
     team: "Your team"
   },
@@ -41,7 +41,7 @@ const UI = {
     bots: (n) => `${n} bots`,
     about: "Objetivo",
     goal: "¿Para qué quieres este equipo?",
-    goalPh: "p. ej. Sacar pequeños proyectos de automatización para clientes y contarlos en X",
+    goalPh: "p. ej. Sacar pequeños proyectos de automatización para clientes y contarlos en redes",
     owner: "¿Cómo deben llamarte los bots?",
     ownerPh: "Alex",
     roles: "Bots",
@@ -50,7 +50,8 @@ const UI = {
     rename: "Nombre",
     approvals: "Necesita tu OK",
     approvalsHint: "Lo que no marques se puede hacer sin preguntar. Deja marcado lo arriesgado.",
-    platform: "Plataforma",
+    dark: "Modo oscuro",
+    language: "Idioma",
     output: "Tu fichero del equipo",
     tabDoc: "Vista previa",
     tabMd: "Markdown",
@@ -59,7 +60,6 @@ const UI = {
     copied: "Copiado",
     download: "Descargar team.md",
     footer: "Kit comunitario no oficial. Sin relación con ninguna plataforma de bots.",
-    inspired: "Constructor y Revisor se inspiran en pstack",
     source: "Código fuente",
     team: "Tu equipo"
   }
@@ -82,13 +82,9 @@ const MD = {
     does: "**Does**", never: "**Never**", routine: "**Routine**",
     profileNote: "Give each bot its own section below as its instructions, plus the Goal, the Rules and the approvals list above.",
     setup: "## Setup",
-    steps: (platform) => [
+    steps: [
       "Show the owner the team you are about to create (names and one-line jobs) and wait for an OK.",
-      platform === "grok"
-        ? "Create each bot and paste its profile, the Goal, the Rules and the approvals list into its instructions. If the platform has no direct handover between bots, the owner relays tasks; say so."
-        : platform === "openbot"
-          ? "Create each bot with its name, its one-line job as the title and its profile as instructions. Add the Goal, the Rules and the approvals list to every bot."
-          : "Create each bot in your platform and paste its profile, the Goal, the Rules and the approvals list into its instructions.",
+      "Create each bot in your platform and paste its profile, the Goal, the Rules and the approvals list into its instructions.",
       "Set up only the routines listed in the profiles, each one silent when there is nothing new.",
       "Run one small test task through the team and report what each bot did.",
       "Give the owner a short summary: what exists, what was tested, what is pending."
@@ -112,13 +108,9 @@ const MD = {
     does: "**Hace**", never: "**Nunca**", routine: "**Rutina**",
     profileNote: "Da a cada bot su sección de abajo como instrucciones, junto con el Objetivo, las Reglas y la lista de aprobaciones de arriba.",
     setup: "## Montaje",
-    steps: (platform) => [
+    steps: [
       "Enseña al dueño el equipo que vas a crear (nombres y trabajo en una línea) y espera su OK.",
-      platform === "grok"
-        ? "Crea cada bot y pega en sus instrucciones su perfil, el Objetivo, las Reglas y la lista de aprobaciones. Si la plataforma no permite pasar tareas entre bots, el dueño hace de enlace; díselo."
-        : platform === "openbot"
-          ? "Crea cada bot con su nombre, su trabajo en una línea como título y su perfil como instrucciones. Añade a todos el Objetivo, las Reglas y la lista de aprobaciones."
-          : "Crea cada bot en tu plataforma y pega en sus instrucciones su perfil, el Objetivo, las Reglas y la lista de aprobaciones.",
+      "Crea cada bot en tu plataforma y pega en sus instrucciones su perfil, el Objetivo, las Reglas y la lista de aprobaciones.",
       "Configura solo las rutinas que aparecen en los perfiles, y que todas callen si no hay nada nuevo.",
       "Pasa una tarea de prueba pequeña por el equipo e informa de lo que hizo cada bot.",
       "Da al dueño un resumen corto: qué existe, qué se ha probado y qué queda pendiente."
@@ -128,12 +120,6 @@ const MD = {
     generated: "Generado con el Kit de equipo de bots (no oficial)."
   }
 };
-
-const PLATFORMS = [
-  { id: "openbot", label: "OpenBot" },
-  { id: "grok", label: "Grok Bot" },
-  { id: "other", label: { en: "Other", es: "Otra" } }
-];
 
 // Pure: state -> markdown. Exported for tests via window.renderTeam.
 function renderTeam(kit, s) {
@@ -162,7 +148,7 @@ function renderTeam(kit, s) {
     if (r.routine) out.push("", `${t.routine}: ${L(r.routine)}`);
   }
   out.push("", t.setup, "");
-  t.steps(s.platform).forEach((step, i) => out.push(`${i + 1}. ${step}`));
+  t.steps.forEach((step, i) => out.push(`${i + 1}. ${step}`));
   out.push("", "---", `_${t.generated}_`, "");
   // Core role names appear inside other roles' text ("reviews the Builder's work"); keep them in sync with renames.
   let md = out.join("\n");
@@ -178,7 +164,7 @@ const $ = (sel) => document.querySelector(sel);
 const state = {
   // English by default; ?lang=es opens the Spanish version (shareable link).
   lang: new URLSearchParams(location.search).get("lang") === "es" ? "es" : "en",
-  preset: null, goal: "", owner: "", platform: "openbot",
+  preset: null, goal: "", owner: "",
   roles: [], names: {}, approvals: []
 };
 let KIT;
@@ -207,11 +193,11 @@ function roleRow(r) {
   const name = el("input", {
     type: "text", class: "rename", "aria-label": `${u.rename}: ${r.name[state.lang]}`,
     placeholder: r.name[state.lang], value: state.names[r.id] || "", disabled: !checked,
-    oninput: (e) => { state.names[r.id] = e.target.value; update(); react([r.id], { mood: "happy" }, 900); }
+    oninput: (e) => { state.names[r.id] = e.target.value; update(); }
   });
   return el("div", { class: "item" + (checked ? " on" : "") },
     box,
-    stillNode(r, 32),
+    stillNode(r),
     el("label", { for: `role-${r.id}` }, el("strong", {}, r.name[state.lang]), el("span", {}, r.job[state.lang])),
     name);
 }
@@ -224,8 +210,6 @@ function approvalRow(a) {
         state.approvals = e.target.checked ? [...state.approvals, a.id] : state.approvals.filter((x) => x !== a.id);
         e.target.closest(".item").classList.toggle("on", e.target.checked);
         update();
-        // The coordinator will have to wait for the owner on this one.
-        if (e.target.checked) react(["coordinator"], { state: "waiting" }, 1400);
       } }),
     el("span", {}, a[state.lang]),
     el("span", { class: "stamp", "aria-hidden": "true" }, "OK"));
@@ -240,7 +224,6 @@ function applyPreset(p) {
   state.approvals = KIT.approvals.map((a) => a.id);
   $("#goal").value = state.goal;
   draw();
-  react(null, { mood: "happy" }, 1400);
 }
 
 function presetCards() {
@@ -251,7 +234,7 @@ function presetCards() {
     onclick: () => applyPreset(p)
   }, el("strong", {}, p.name[state.lang]),
     el("span", { class: "preset-meta" },
-      el("span", { class: "faces" }, ...p.roles.map((id) => stillNode(KIT.roles.find((r) => r.id === id), 20))),
+      el("span", { class: "faces" }, ...p.roles.map((id) => stillNode(KIT.roles.find((r) => r.id === id)))),
       u.bots(p.roles.length))));
 }
 
@@ -317,6 +300,8 @@ function draw() {
   const u = UI[state.lang];
   document.documentElement.lang = state.lang;
   document.title = u.title;
+  $(".lang").setAttribute("aria-label", u.language);
+  $("#zen-mode").setAttribute("aria-label", u.dark);
   $("#title").textContent = u.heading;
   $("#lead").textContent = u.lead;
   document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
@@ -327,9 +312,6 @@ function draw() {
   $("#goal").placeholder = u.goalPh;
   $("#owner-label").textContent = u.owner;
   $("#owner").placeholder = u.ownerPh;
-  $("#platform-label").textContent = u.platform;
-  $("#platform").replaceChildren(...PLATFORMS.map((p) =>
-    el("option", { value: p.id, selected: p.id === state.platform }, typeof p.label === "string" ? p.label : p.label[state.lang])));
   $("#roles-label").textContent = u.roles;
   $("#core-label").textContent = u.core;
   $("#optional-label").textContent = u.optional;
@@ -344,7 +326,6 @@ function draw() {
   $("#copy").textContent = u.copy;
   $("#download").textContent = u.download;
   $("#footer-text").textContent = u.footer;
-  $("#inspired").textContent = u.inspired;
   $("#source").textContent = u.source;
   $("#bench").setAttribute("aria-label", u.team);
   update();
@@ -374,8 +355,16 @@ function setLang(next) {
 }
 
 async function main() {
-  // Avatars are decoration: the configurator works without them.
-  [KIT] = await Promise.all([(await fetch("kit.json")).json(), loadAvatars().catch(() => {})]);
+  const root = document.documentElement;
+  const mode = $("#zen-mode");
+  mode.setAttribute("aria-pressed", String(root.dataset.zen === "dark"));
+  mode.addEventListener("click", () => {
+    root.dataset.zen = root.dataset.zen === "dark" ? "light" : "dark";
+    mode.setAttribute("aria-pressed", String(root.dataset.zen === "dark"));
+    try { localStorage.setItem("tofusito.theme", root.dataset.zen); } catch {}
+  });
+  KIT = await (await fetch("kit.json")).json();
+  KIT.roles.forEach((role, index) => { role.zen = index % 3; });
   state.roles = KIT.roles.filter((r) => r.core).map((r) => r.id);
   state.approvals = KIT.approvals.map((a) => a.id);
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
@@ -383,23 +372,19 @@ async function main() {
   $("#tab-md").addEventListener("click", () => showTab("md"));
   $("#goal").addEventListener("input", (e) => {
     state.goal = e.target.value;
-    react(["coordinator"], { state: "thinking" }, 900);
     if (state.preset) { state.preset = null; $("#presets").replaceChildren(...presetCards()); }
     update();
   });
   $("#owner").addEventListener("input", (e) => { state.owner = e.target.value; update(); });
-  $("#platform").addEventListener("change", (e) => { state.platform = e.target.value; update(); });
   $("#copy").addEventListener("click", async () => {
     await navigator.clipboard.writeText($("#preview").textContent);
     const b = $("#copy"); b.textContent = UI[state.lang].copied;
-    react(null, { state: "done", mood: "happy" }, 2400);
     setTimeout(() => { b.textContent = UI[state.lang].copy; }, 1500);
   });
   $("#download").addEventListener("click", () => {
     const blob = new Blob([$("#preview").textContent], { type: "text/markdown" });
     const a = el("a", { href: URL.createObjectURL(blob), download: "team.md" });
     document.body.append(a); a.click(); a.remove();
-    react(null, { state: "done", mood: "happy" }, 2400);
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   showTab("doc");

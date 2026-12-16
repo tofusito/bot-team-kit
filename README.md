@@ -57,16 +57,16 @@ This approach is inspired by [pstack](https://github.com/cursor/plugins/tree/mai
 
 ## Platforms
 
-- **OpenBot:** the generated file uses OpenBot terms (profiles, routines, channels) directly.
-- **Grok Bot:** see [`docs/grok-bot.md`](docs/grok-bot.md). This is an unofficial adaptation guide.
-- **Other:** the file is plain Markdown, so most bot tools that accept instructions can use it.
+The configurator generates the same platform-neutral Markdown instructions for every bot tool.
+
+See the [unofficial Grok Bot adaptation guide](docs/grok-bot.md) for platform-specific tips.
 
 ## Repository layout
 
 ```
 docs/                 configurator (static site) and kit.json, the single source of truth
-docs/avatars.json     avatar shapes used by the roles (each role's shape and color is in kit.json)
-docs/vendor/          open-bot-avatar, vendored so the page loads nothing from other sites
+docs/zen.js           inline Soft Zen bots used by the configurator
+docs/avatars.json and docs/vendor/ retain legacy avatar definitions for validation only
 templates/en, es      role profiles and rules generated from kit.json
 scripts/              build_templates.py regenerates templates (--check fails on drift);
                       check_kit.py validates roles (and their avatars), approvals, business presets,
@@ -91,6 +91,4 @@ This is an independent project. It is not affiliated with or endorsed by OpenBot
 
 [MIT](LICENSE)
 
-The bot characters are drawn with [open-bot-avatar](https://github.com/DominikScholz/open-bot-avatar) by Dominik Scholz (MIT), vendored unmodified in `docs/vendor/open-bot-avatar/` with its licence; the shapes come from its gallery.
-
-The page uses Instrument Sans and IBM Plex Mono, served from `docs/fonts/` under the SIL Open Font License (licence files next to the fonts). The interface was reworked with the [unslop](https://heydamir.design/unslop) method by Damir Sokolovsky (CC BY 4.0).
+The page uses system fonts and inline SVG. The interface was reworked with the [unslop](https://heydamir.design/unslop) method by Damir Sokolovsky (CC BY 4.0).
