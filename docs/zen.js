@@ -16,9 +16,13 @@ export function stillNode(role) {
 }
 
 export function syncBench(bench, team) {
+  const previous = new Map();
+  if (team.length < bench.children.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const bot of bench.children) previous.set(bot, bot.offsetLeft);
+  }
   bench.classList.toggle("crowded", team.length > 6);
   const existing = new Map([...bench.children].map(node => [node.dataset.id, node]));
-  const bots = team.map(({ role, name }) => {
+  const bots = team.map(({ role, name }, index) => {
     let bot = existing.get(role.id);
     if (!bot) {
       bot = document.createElement("li");
@@ -28,11 +32,23 @@ export function syncBench(bench, team) {
       label.className = "bot-name";
       bot.append(stillNode(role), label);
     }
+    bot.style.setProperty("--order", index);
     bot.title = name;
     bot.lastChild.textContent = name;
     return bot;
   });
-  if (bots.length !== bench.children.length || bots.some((bot, i) => bench.children[i] !== bot)) {
-    bench.replaceChildren(...bots);
+  // Keep existing faces mounted so edits don’t restart their blink or entrance.
+  for (const bot of existing.values()) {
+    if (!bots.includes(bot)) bot.remove();
+  }
+  bots.forEach((bot, i) => {
+    if (bench.children[i] !== bot) bench.insertBefore(bot, bench.children[i] || null);
+  });
+  for (const bot of bots) {
+    if (!previous.has(bot)) continue;
+    const dx = previous.get(bot) - bot.offsetLeft;
+    if (dx) bot.animate([{ translate: dx + "px" }, { translate: "0px" }], {
+      duration: 180, easing: "ease-out"
+    });
   }
 }
