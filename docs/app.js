@@ -31,6 +31,8 @@ const UI = {
     copied: "Copied",
     download: "Download team.md",
     footer: "Unofficial community kit. Not affiliated with any bot platform.",
+    helpPrompt: "Need help setting this up?",
+    helpSession: "1h guided session",
     source: "Source code",
     team: "Your team"
   },
@@ -62,6 +64,8 @@ const UI = {
     copied: "Copiado",
     download: "Descargar team.md",
     footer: "Kit comunitario no oficial. Sin relación con ninguna plataforma de bots.",
+    helpPrompt: "¿Necesitas ayuda para montarlo?",
+    helpSession: "Sesión guiada de 1 h",
     source: "Código fuente",
     team: "Tu equipo"
   }
@@ -330,6 +334,8 @@ function draw(changed = false) {
   $("#copy").textContent = u.copy;
   $("#download").textContent = u.download;
   $("#footer-text").textContent = u.footer;
+  $("#help-prompt").textContent = u.helpPrompt;
+  $("#help-session").textContent = u.helpSession;
   $("#source").textContent = u.source;
   $("#bench").setAttribute("aria-label", u.team);
   $("#empty").textContent = u.empty;

@@ -92,3 +92,7 @@ This is an independent project. It is not affiliated with or endorsed by OpenBot
 [MIT](LICENSE)
 
 The page uses system fonts and inline SVG. The interface was reworked with the [unslop](https://heydamir.design/unslop) method by Damir Sokolovsky (CC BY 4.0).
+
+---
+
+Need help setting this up? [1h guided session](https://work.tofusito.dev/) · [@tofusito_](https://x.com/tofusito_)
