@@ -216,7 +216,11 @@ button.primary:active, button.secondary:active { transform: translateY(1px) scal
 .doc td:first-child { color: var(--text); font-weight: 600; width: 32%; }
 .doc hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0 12px; }
 
-footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 24px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 13px; line-height: 20px; color: var(--muted); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-top: 24px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 13px; line-height: 20px; color: var(--muted); }
+.footer-help { margin: 0; }
+.footer-help a { color: var(--text); }
+.footer-help a:hover { color: var(--ink); }
+.footer-sep { margin: 0 2px; color: var(--line); }
 
 /* ---- small screens ---- */
 @media (max-width: 960px) {
